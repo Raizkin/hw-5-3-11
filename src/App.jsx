@@ -8,6 +8,7 @@ import Info from "./components/Info";
 import TodoEditor from "./components/TodoEditor";
 import Filter from "./components/Filter";
 import TodoList from "./components/TodoList";
+import Timer from "./components/Timer";
 
 const Container = styled.div`
   max-width: 700px;
@@ -81,6 +82,7 @@ function App() {
         onDelete={deleteTodo}
         onToggle={toggleTodo}
       />
+      <Timer />
     </Container>
   );
 }
