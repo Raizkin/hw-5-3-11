@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styled from "styled-components";
 import { nanoid } from "nanoid";
 
@@ -23,8 +23,20 @@ const Title = styled.h1`
 `;
 
 function App() {
-  const [todos, setTodos] = useState(initialTodos);
+  const [todos, setTodos] = useState(() => {
+    const savedTodos = localStorage.getItem("todos");
+
+    if (savedTodos) {
+      return JSON.parse(savedTodos);
+    }
+
+    return initialTodos;
+  });
   const [filter, setFilter] = useState("");
+  
+  useEffect(() => {
+  localStorage.setItem("todos", JSON.stringify(todos));
+}, [todos]);
 
   const addTodo = (text) => {
     const newTodo = {
@@ -43,36 +55,26 @@ function App() {
   const toggleTodo = (id) => {
     setTodos((prev) =>
       prev.map((todo) =>
-        todo.id === id
-          ? { ...todo, completed: !todo.completed }
-          : todo
-      )
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+      ),
     );
   };
 
   const filteredTodos = todos.filter((todo) =>
-    todo.text.toLowerCase().includes(filter.toLowerCase())
+    todo.text.toLowerCase().includes(filter.toLowerCase()),
   );
 
-  const completedTodos = todos.filter(
-    (todo) => todo.completed
-  ).length;
+  const completedTodos = todos.filter((todo) => todo.completed).length;
 
   return (
     <Container>
       <Title>Todo List</Title>
 
-      <Info
-        total={todos.length}
-        completed={completedTodos}
-      />
+      <Info total={todos.length} completed={completedTodos} />
 
       <TodoEditor onAddTodo={addTodo} />
 
-      <Filter
-        value={filter}
-        onChange={setFilter}
-      />
+      <Filter value={filter} onChange={setFilter} />
 
       <TodoList
         todos={filteredTodos}
